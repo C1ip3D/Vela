@@ -4,6 +4,11 @@ set -e
 cd "$CI_PRIMARY_REPOSITORY_PATH/apps/ios"
 
 brew install xcodegen
+
+# Use Xcode Cloud's build counter as the build number so every upload is unique.
+if [ -n "$CI_BUILD_NUMBER" ]; then
+  sed -i '' "s/CURRENT_PROJECT_VERSION: \".*\"/CURRENT_PROJECT_VERSION: \"$CI_BUILD_NUMBER\"/" project.yml
+fi
 xcodegen generate
 
 # Optional: set GOOGLE_SERVICE_INFO_PLIST_BASE64 as a secret env var in the Xcode Cloud workflow
