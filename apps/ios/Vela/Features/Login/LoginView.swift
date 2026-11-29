@@ -27,6 +27,8 @@ struct LoginView: View {
                     Text("Tassel")
                         .font(.largeTitle.weight(.bold))
                         .foregroundStyle(Palette.text).padding(.top, 12)
+                        // Hidden entry to the sample-data demo for App Review (documented in the review notes).
+                        .onLongPressGesture(minimumDuration: 2) { model.startDemo() }
                     Text("Grades and schedule from Infinite Campus")
                         .font(.subheadline).foregroundStyle(Palette.textDim).multilineTextAlignment(.center)
                         .padding(.top, 4).padding(.bottom, 32)
@@ -52,19 +54,6 @@ struct LoginView: View {
                     }
                     .card()
                     .frame(maxWidth: 480)
-
-                    Button {
-                        model.startDemo()
-                    } label: {
-                        Text("Try a demo")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(Palette.tint)
-                            .frame(minHeight: Layout.row)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.top, 16)
-                    .accessibilityHint("Shows Tassel with a sample student. No sign-in needed.")
                 }
                 .padding(.horizontal, Layout.screen)
                 .padding(.vertical, 40)
