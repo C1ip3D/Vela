@@ -12,6 +12,9 @@ if [ -n "$GOOGLE_SERVICE_INFO_PLIST_BASE64" ]; then
   echo "$GOOGLE_SERVICE_INFO_PLIST_BASE64" | base64 --decode > GoogleService-Info.plist
 fi
 
-# Xcode Cloud disables automatic package resolution and the project is generated (no Package.resolved
-# in git), so resolve packages here to create it.
-xcodebuild -resolvePackageDependencies -project Vela.xcodeproj -scheme Vela
+# Xcode Cloud disables automatic package resolution and the generated project has no Package.resolved,
+# so restore the committed one. Refresh it after changing dependencies:
+#   cd apps/ios && xcodegen generate && xcodebuild -resolvePackageDependencies -project Vela.xcodeproj -scheme Vela
+#   cp Vela.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved ci_scripts/
+mkdir -p Vela.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+cp ci_scripts/Package.resolved Vela.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
