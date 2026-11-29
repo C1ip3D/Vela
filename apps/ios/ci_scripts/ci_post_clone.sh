@@ -14,7 +14,6 @@ fi
 
 # Xcode Cloud disables automatic package resolution and the generated project has no Package.resolved,
 # so restore the committed one. Refresh it after changing dependencies:
-#   cd apps/ios && xcodegen generate && xcodebuild -resolvePackageDependencies -project Vela.xcodeproj -scheme Vela
-#   cp Vela.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved ci_scripts/
+#   npm run ios:deps  (from the repo root), then commit ci_scripts/Package.resolved
 mkdir -p Vela.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
 cp ci_scripts/Package.resolved Vela.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
