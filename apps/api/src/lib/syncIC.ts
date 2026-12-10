@@ -127,6 +127,9 @@ export async function syncICCoursesToDB(
     ])
   );
 
+  // First sync for this user: nothing is "newly" graded, so don't log every existing grade.
+  const firstSync = knownAssignments.size === 0;
+
   // Courses IC no longer returns (dropped, or a finished term) stop showing up in the cached list.
   await prisma.enrollment.updateMany({
     where: { userId: user.id, isActive: true, courseId: { notIn: courseIds } },
@@ -233,7 +236,7 @@ export async function syncICCoursesToDB(
         // Log to the advisor feed when an assignment transitions from ungraded to graded
         const wasUngraded = prev === null || prev.score === null;
         const isNowGraded = a.score !== null;
-        if (wasUngraded && isNowGraded) {
+        if (!firstSync && wasUngraded && isNowGraded) {
           await prisma.advisorLog.create({
             data: {
               userId: user.id,
