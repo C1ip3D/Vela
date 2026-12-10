@@ -58,7 +58,7 @@ final class FirebaseSession {
     }
 }
 
-/// The Tassel backend (Next.js today, Hono soon — same routes and contract).
+/// The Ledger backend (Next.js today, Hono soon — same routes and contract).
 struct BackendClient {
     struct MintResponse: Decodable {
         let firebaseCustomToken: String

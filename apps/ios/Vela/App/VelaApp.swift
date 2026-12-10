@@ -19,8 +19,22 @@ struct VelaApp: App {
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
+    @State private var showSplash = true
 
     var body: some View {
+        ZStack {
+            content
+            if showSplash {
+                SplashView().transition(.opacity).zIndex(1)
+            }
+        }
+        .task {
+            try? await Task.sleep(for: .seconds(1.5))
+            withAnimation(.easeOut(duration: 0.3)) { showSplash = false }
+        }
+    }
+
+    private var content: some View {
         Group {
             switch model.phase {
             case .launching:
