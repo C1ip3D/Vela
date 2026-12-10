@@ -24,11 +24,11 @@ struct LoginView: View {
                         .resizable().scaledToFit().frame(width: 96, height: 96)
                         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                         .accessibilityHidden(true)
+                        // Hidden entry to the sample-data demo for App Review (documented in the review notes).
+                        .onLongPressGesture(minimumDuration: 2) { model.startDemo() }
                     Text("Tassel")
                         .font(.largeTitle.weight(.bold))
                         .foregroundStyle(Palette.text).padding(.top, 12)
-                        // Hidden entry to the sample-data demo for App Review (documented in the review notes).
-                        .onLongPressGesture(minimumDuration: 2) { model.startDemo() }
                     Text("Grades and schedule from Infinite Campus")
                         .font(.subheadline).foregroundStyle(Palette.textDim).multilineTextAlignment(.center)
                         .padding(.top, 4).padding(.bottom, 32)

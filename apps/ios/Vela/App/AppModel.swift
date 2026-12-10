@@ -72,7 +72,8 @@ final class AppModel {
     }
     var bells: [BellSchedule] { districtDefaults?.bells ?? [] }
     var gradedCourses: [ICCourse] { courses.filter { $0.currentGrade != nil } }
-    var gpa: GpaResult { courses.gpa }
+    /// GPA published by Infinite Campus; nil (and hidden in the UI) until IC exposes one.
+    private(set) var icGpa: ICGpa?
     var displayName: String? { session?.ic.displayName }
 
     // MARK: Lifecycle
@@ -388,7 +389,7 @@ final class AppModel {
         if !force, coursesState == .loaded { return }
         coursesState = .loading
         do {
-            let fresh = try await withSession { try await $0.fetchCourses() }
+            let (fresh, reported) = try await withSession { try await $0.fetchCoursesAndGpa() }
             courses = fresh.map { c in
                 var c = c
                 if c.letterGrade == nil, let g = c.currentGrade { c.letterGrade = percentageToLetter(g) }
@@ -396,6 +397,7 @@ final class AppModel {
             }
             Persistence.save(courses, for: Key.courses)
             coursesState = .loaded
+            icGpa = reported?.validated(against: courses)
             syncSnapshot()
         } catch {
             coursesState = .failed(error.localizedDescription)

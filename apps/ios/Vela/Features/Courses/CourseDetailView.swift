@@ -196,7 +196,10 @@ struct CourseDetailView: View {
                 if let i = added[groupId]?.firstIndex(where: { $0.id == c.id }) { added[groupId]?[i] = updated }
             }
         case .finalCalc:
-            FinalCalcSheet(currentGrade: projected ?? baseGrade ?? course.currentGrade)
+            FinalCalcSheet(
+                currentGrade: shownGrade ?? baseGrade,
+                pointsBased: !isWeightedByCategory(groups) && !groups.isEmpty,
+                totals: coursePointTotals(groups, mods: mods, added: added))
         }
     }
 
@@ -522,25 +525,50 @@ private struct CustomAssignmentSheet: View {
 
 private struct FinalCalcSheet: View {
     let currentGrade: Double?
+    /// Points-based courses grade on total points, so the final is entered as points, not a weight.
+    let pointsBased: Bool
+    let totals: (earned: Double, possible: Double)
     @Environment(\.dismiss) private var dismiss
     @State private var weight = ""
+    @State private var finalPoints = ""
     @State private var target = ""
 
     private var required: Double? {
-        guard let w = Double(weight), let t = Double(target) else { return nil }
+        guard let t = Double(target) else { return nil }
+        if pointsBased {
+            guard let f = Double(finalPoints) else { return nil }
+            return requiredFinalPoints(earned: totals.earned, possible: totals.possible, finalPoints: f, target: t)
+        }
+        guard let w = Double(weight) else { return nil }
         return requiredFinalScore(currentGrade: currentGrade, finalWeightPercent: w, target: t)
     }
+
+    private var requiredPercent: Double? {
+        guard pointsBased, let r = required, let f = Double(finalPoints), f > 0 else { return required }
+        return r / f * 100
+    }
+
+    private func pts(_ v: Double) -> String { String(format: "%g", (v * 100).rounded() / 100) }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     row("Current grade", currentGrade.map { String(format: "%.2f%%", $0) } ?? "—")
-                    HStack {
-                        Text("Final's weight")
-                        Spacer()
-                        TextField("20", text: $weight).keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 100)
-                        Text("%").foregroundStyle(Palette.textDim)
+                    if pointsBased {
+                        row("Points so far", "\(pts(totals.earned)) / \(pts(totals.possible))")
+                        HStack {
+                            Text("Final's points")
+                            Spacer()
+                            TextField("100", text: $finalPoints).keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 100)
+                        }
+                    } else {
+                        HStack {
+                            Text("Final's weight")
+                            Spacer()
+                            TextField("20", text: $weight).keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 100)
+                            Text("%").foregroundStyle(Palette.textDim)
+                        }
                     }
                     HStack {
                         Text("Target grade")
@@ -550,11 +578,14 @@ private struct FinalCalcSheet: View {
                     }
                 }
                 Section("You need") {
-                    Text(required.map { String(format: "%.2f%%", $0) } ?? "—")
+                    Text(required.map { pointsBased ? "\(pts($0)) pts" : String(format: "%.2f%%", $0) } ?? "—")
                         .font(.system(size: 34, weight: .bold)).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.6)
-                        .foregroundStyle(required.map { $0 > 100 ? Palette.bad : Palette.good } ?? Palette.textFaint)
-                    if let r = required, r > 100 {
+                        .foregroundStyle(requiredPercent.map { $0 > 100 ? Palette.bad : Palette.good } ?? Palette.textFaint)
+                    if pointsBased, let p = requiredPercent, required != nil {
+                        Text(String(format: "That's %.1f%% of the final.", p)).font(.footnote).foregroundStyle(Palette.textDim)
+                    }
+                    if let p = requiredPercent, p > 100 {
                         Text("Above 100%, so that target isn't reachable on the final alone.")
                             .font(.footnote).foregroundStyle(Palette.textDim)
                     }

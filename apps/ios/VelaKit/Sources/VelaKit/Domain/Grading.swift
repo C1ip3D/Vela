@@ -73,3 +73,18 @@ public extension Array where Element == ICCourse {
         })
     }
 }
+
+public extension ICGpa {
+    /// Keeps only the values that plausibly match the grades on screen. IC's GPA can lag or be unrelated
+    /// (stale sync, a different field), so anything more than `tolerance` away from the grade-derived estimate is dropped.
+    func validated(against courses: [ICCourse], tolerance: Double = 0.75) -> ICGpa? {
+        let est = courses.gpa
+        guard !courses.gpa.isZero else { return self }
+        var out = self
+        if let u = unweighted, abs(u - est.unweighted) > tolerance { out.unweighted = nil }
+        if let w = weighted, abs(w - est.weighted) > tolerance { out.weighted = nil }
+        return out.isEmpty ? nil : out
+    }
+}
+
+extension GpaResult { var isZero: Bool { weighted == 0 && unweighted == 0 } }

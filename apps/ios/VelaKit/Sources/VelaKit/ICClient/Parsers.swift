@@ -153,6 +153,54 @@ public enum Parsers {
         return order.compactMap { map[$0] }
     }
 
+    // MARK: GPA
+
+    /// Finds GPA values IC reports anywhere in a payload (keys containing "gpa"). Zero/blank means "not published".
+    public static func parseGpa(_ data: JSON) -> ICGpa? {
+        var weighted: Double?, unweighted: Double?, plain: Double?
+        func visit(_ node: JSON) {
+            if let obj = node.object {
+                for key in obj.keys {
+                    let child = node[key]
+                    let k = key.lowercased()
+                    let noise = ["term", "include", "scale", "point", "credit", "count", "rank", "flag", "show", "display", "calc", "type", "method"]
+                    let isWeightFactor = k.contains("weight") && !k.contains("weighted")
+                    if k.contains("gpa"), !isWeightFactor, !noise.contains(where: k.contains), !child.isObject, !child.isArray, let v = child.parsedFloat, v > 0, v <= 10 {
+                        if k.contains("unweighted") || k.contains("unw") { unweighted = unweighted ?? v }
+                        else if k.contains("weighted") { weighted = weighted ?? v }
+                        else { plain = plain ?? v }
+                    } else {
+                        visit(child)
+                    }
+                }
+            } else if let arr = node.array {
+                arr.forEach(visit)
+            }
+        }
+        visit(data)
+        if unweighted == nil, let plain { unweighted = plain }
+        let g = ICGpa(weighted: weighted, unweighted: unweighted)
+        return g.isEmpty ? nil : g
+    }
+
+    /// Debug aid: every key containing "gpa" in a payload, as `path=value`.
+    public static func gpaKeyPaths(_ data: JSON, prefix: String = "") -> [String] {
+        var out = [String]()
+        if let obj = data.object {
+            for key in obj.keys {
+                let child = data[key]
+                let path = prefix.isEmpty ? key : prefix + "." + key
+                if key.lowercased().contains("gpa") {
+                    out.append("\(path)=\(child.stringified ?? (child.isObject ? "{…}" : child.isArray ? "[…]" : "null"))")
+                }
+                out += gpaKeyPaths(child, prefix: path)
+            }
+        } else if let arr = data.array {
+            for (i, e) in arr.prefix(5).enumerated() { out += gpaKeyPaths(e, prefix: prefix + "[\(i)]") }
+        }
+        return out
+    }
+
     // MARK: Assignment groups
 
     /// "YYYY-MM-DD" prefix of an IC timestamp such as "2026-10-29T00:00:00.000-07".

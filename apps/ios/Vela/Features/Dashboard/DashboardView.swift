@@ -34,14 +34,18 @@ struct DashboardView: View {
         }
     }
 
+    @ViewBuilder
     private var gpaCard: some View {
-        HStack(spacing: 0) {
-            gpaColumn("Unweighted GPA", value: model.gpa.unweighted, color: Palette.blue)
-            Rectangle().fill(Palette.borderStrong).frame(width: 1).padding(.vertical, 4)
-            gpaColumn("Weighted GPA", value: model.gpa.weighted, color: Palette.blue)
+        if let gpa = model.icGpa {
+            HStack(spacing: 0) {
+                if let u = gpa.unweighted { gpaColumn("Unweighted GPA", value: u, color: Palette.blue) }
+                if gpa.unweighted != nil, gpa.weighted != nil {
+                    Rectangle().fill(Palette.borderStrong).frame(width: 1).padding(.vertical, 4)
+                }
+                if let w = gpa.weighted { gpaColumn("Weighted GPA", value: w, color: Palette.blue) }
+            }
+            .heroCard(Palette.blue)
         }
-        .redacted(reason: model.coursesState == .loading && model.courses.isEmpty ? .placeholder : [])
-        .heroCard(Palette.blue)
     }
 
     private func gpaColumn(_ title: String, value: Double, color: Color) -> some View {

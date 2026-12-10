@@ -18,6 +18,14 @@ public struct IcSession: Codable, Equatable, Sendable {
     }
 }
 
+/// GPA as reported by Infinite Campus (either may be absent).
+public struct ICGpa: Codable, Equatable, Sendable {
+    public var weighted: Double?
+    public var unweighted: Double?
+    public init(weighted: Double? = nil, unweighted: Double? = nil) { self.weighted = weighted; self.unweighted = unweighted }
+    public var isEmpty: Bool { weighted == nil && unweighted == nil }
+}
+
 public struct ICAssignment: Codable, Equatable, Hashable, Sendable {
     public var key: String
     public var name: String

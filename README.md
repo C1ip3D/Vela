@@ -101,7 +101,7 @@ open apps/ios/Vela.xcodeproj
 
 Use the `Vela Dev` scheme for a Debug build against `localhost:3000`, or `Vela Release` for the Render backend. Firebase config is optional: put `GoogleService-Info.plist` in `apps/ios/`. Without it the app still signs in to Infinite Campus and shows grades, and only skips the Tassel account and server snapshot.
 
-To try the app without an Infinite Campus account, tap **Try a demo** on the sign-in screen (any build), or launch with `-VelaDemo`. See [apps/ios/README.md](apps/ios/README.md) for a mock Infinite Campus server and more.
+To try the app without an Infinite Campus account, long-press the logo on the sign-in screen (any build), or launch with `-VelaDemo`. See [apps/ios/README.md](apps/ios/README.md) for a mock Infinite Campus server and more.
 
 ### Preview in a browser, without a Mac
 

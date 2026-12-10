@@ -88,24 +88,36 @@ public struct ICClient: Sendable {
     // MARK: Courses
 
     public func fetchCourses() async throws -> [ICCourse] {
+        try await fetchCoursesAndGpa().courses
+    }
+
+    /// Courses plus any student GPA IC published in that same payload (no extra request).
+    public func fetchCoursesAndGpa() async throws -> (courses: [ICCourse], gpa: ICGpa?) {
         let q = Self.appQuery(session)
+        func gpa(_ json: JSON) -> ICGpa? {
+            #if DEBUG
+            let hits = Parsers.gpaKeyPaths(json)
+            NSLog("[GPA] grades -> %@", hits.isEmpty ? "no gpa keys" : hits.prefix(12).joined(separator: " | "))
+            #endif
+            return Parsers.parseGpa(json)
+        }
 
         // Endpoint 1: prism API (newer IC versions)
         if let json = await getJSON("/prism/api/portal/grades\(q)") {
             let parsed = Parsers.parseCoursesResilient(json)
-            if !parsed.isEmpty { return parsed }
+            if !parsed.isEmpty { return (parsed, gpa(json)) }
         }
         // Endpoint 2: legacy resources/portal/grades
         if let json = await getJSON("/resources/portal/grades\(q)") {
             let parsed = Parsers.parseCoursesResilient(json)
-            if !parsed.isEmpty { return parsed }
+            if !parsed.isEmpty { return (parsed, gpa(json)) }
         }
         // Endpoint 3: /api/portal/students -> /api/portal/students/{id}/grades
         if let req = request("/api/portal/students\(q)"), let (data, resp) = try? await urlSession.data(for: req),
            let http = resp as? HTTPURLResponse {
             if (200..<300).contains(http.statusCode), let json = try? JSON(data: data) {
                 let courses = await coursesForStudents(json, session: session)
-                if !courses.isEmpty { return courses }
+                if !courses.isEmpty { return (courses, nil) }
             } else if http.statusCode == 400 {
                 // Self-healing: IC sometimes tells us the correct appName in the error body.
                 let text = String(decoding: data, as: UTF8.self)
@@ -115,7 +127,7 @@ public struct ICClient: Sendable {
                     retry.appName = recovered
                     if let json = await getJSON("/api/portal/students\(Self.appQuery(retry))", session: retry) {
                         let courses = await coursesForStudents(json, session: retry)
-                        if !courses.isEmpty { return courses }
+                        if !courses.isEmpty { return (courses, nil) }
                     }
                 }
             }
