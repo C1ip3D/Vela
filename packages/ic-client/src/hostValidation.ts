@@ -36,6 +36,7 @@ export async function searchIcDistricts(
   const response = await fetch(
     `${IC_DISTRICT_SEARCH_URL}?query=${encodeURIComponent(query)}&state=${encodeURIComponent(stateCode)}`,
     {
+      signal: AbortSignal.timeout(10_000),
       headers: {
         Accept: "application/json",
         "User-Agent": "Mozilla/5.0 (Vela Academic Navigator)",

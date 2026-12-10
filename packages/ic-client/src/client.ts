@@ -30,6 +30,7 @@ export function icAppQuery(session: IcSession): string {
 /** Fetches a path relative to the session's IC district base URL, with auth headers attached. */
 export async function icFetch(session: IcSession, path: string, init?: RequestInit): Promise<Response> {
   return fetch(`${session.baseUrl}${path}`, {
+    signal: AbortSignal.timeout(10_000),
     ...init,
     headers: { ...buildIcHeaders(session), ...(init?.headers as Record<string, string> | undefined) },
   });
