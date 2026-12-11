@@ -9,8 +9,6 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
-      - key: DATABASE_URL
-        sync: false
       - key: NEXT_PUBLIC_FIREBASE_PROJECT_ID
         sync: false
       - key: FIREBASE_SERVICE_ACCOUNT_KEY_BASE64

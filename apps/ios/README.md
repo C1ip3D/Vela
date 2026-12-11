@@ -24,7 +24,7 @@ Unit tests (macOS, no simulator): `swift test --package-path apps/ios/VelaKit`
 
 The backend URL is set per configuration: `Config/Debug.xcconfig` (localhost) and `Config/Release.xcconfig` (Render). The `Vela Dev` scheme runs Debug; `Vela Release` runs, profiles and archives Release.
 Firebase comes from `GoogleService-Info.plist` (gitignored, in `apps/ios/`); alternatively set the `FIREBASE_*` values in a gitignored `Config/Secrets.xcconfig`.
-Without Firebase config the app still signs in to Infinite Campus and shows grades; it just skips Tassel sign-in and the best-effort `/api/ic/courses` snapshot.
+Without Firebase config the app still signs in to Infinite Campus and shows grades; it just skips Tassel sign-in.
 
 Debug builds accept a `-VelaDemo` launch argument: skips sign-in and shows fixture data (no network). A build with `VELA_DEMO=YES` (see `Config/Shared.xcconfig`) always starts in demo mode.
 
@@ -48,7 +48,6 @@ Use a signed simulator build (the default Xcode build): with `CODE_SIGNING_ALLOW
 ## Backend contract (served by the Hono `apps/api`)
 
 - `POST /api/ic/mint-token` — `{cookies, baseUrl, appName, districtName, stateCode}` → `{firebaseCustomToken, personId, displayName}`
-- `POST /api/ic/courses` — Bearer Firebase ID token; best-effort grade snapshot
 - `GET /privacy` — public privacy policy page (the app also shows it in Settings)
 
 Keep these routes stable: released app versions depend on them.

@@ -101,15 +101,4 @@ struct BackendClient {
     func deleteAccount(idToken: String) async throws {
         _ = try await send("DELETE", "/api/account", body: Optional<String>.none, bearer: idToken)
     }
-
-    /// Best-effort grade snapshot. Failure never affects what the app shows.
-    func syncCourses(session: IcSession, districtName: String?, stateCode: String?, idToken: String) async {
-        struct Body: Encodable {
-            let authToken, baseUrl, appName: String
-            let personId, districtName, stateCode: String?
-        }
-        _ = try? await post("/api/ic/courses", body: Body(
-            authToken: session.cookies, baseUrl: session.baseUrl, appName: session.appName,
-            personId: session.personId, districtName: districtName, stateCode: stateCode), bearer: idToken)
-    }
 }

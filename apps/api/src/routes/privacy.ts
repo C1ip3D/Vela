@@ -21,20 +21,20 @@ const sections: { title: string; body: string[] }[] = [
   {
     title: "Data we collect",
     body: [
-      "<ul><li>Account identity: your Infinite Campus person details (such as name and district), plus a Tassel-generated email address and your IC person ID, used to create a Tassel account through Firebase Authentication.</li><li>Academic data: courses, teachers, assignments, scores and grades, and your class schedule.</li><li>Derived data: grade history snapshots, GPA snapshots and change notes (for example, a grade that went up or down).</li></ul>",
+      "<ul><li>Account identity: your name, plus a Tassel-generated email address and your IC person ID, used to create a Tassel account through Firebase Authentication.</li><li>Nothing else. Your courses, assignments, grades and schedule are read from Infinite Campus on your device and are not stored on Tassel's servers.</li></ul>",
     ],
   },
   {
     title: "How the data is used",
     body: [
-      "Grades, assignments and schedules are fetched directly from Infinite Campus on your device and shown in the app. As a best-effort extra, Tassel copies this data to its server so it can keep grade history and calculate GPA trends.",
+      "Grades, assignments and schedules are fetched directly from Infinite Campus on your device and shown in the app. Tassel's server does not keep a copy.",
       "We use your data only to run Tassel's features. We do not sell it, rent it, or use it for advertising or tracking.",
     ],
   },
   {
     title: "Where it is stored",
     body: [
-      "Server-side data is kept in a Postgres database hosted on Render, and sign-in is handled by Google Firebase Authentication. Grade history older than 30 days is removed automatically. Data is encrypted in transit using HTTPS.",
+      "Tassel's server (hosted on Render) keeps no database. Sign-in is handled by Google Firebase Authentication. Data is encrypted in transit using HTTPS.",
     ],
   },
   {
@@ -46,7 +46,7 @@ const sections: { title: string; body: string[] }[] = [
   {
     title: "Your choices",
     body: [
-      '<ul><li>Sign out in Settings to clear the Infinite Campus session from your device.</li><li>Use "Forget saved login" to delete saved login details.</li><li>Use "Delete Account" in Settings to permanently delete your Tassel account and everything Tassel stored on its server. Your Infinite Campus account and school records are not affected.</li><li>You can also ask for deletion through the <a href="/support">support page</a>.</li></ul>',
+      '<ul><li>Sign out in Settings to clear the Infinite Campus session from your device.</li><li>Use "Forget saved login" to delete saved login details.</li><li>Use "Delete Account" in Settings to permanently delete your Tassel account. Your Infinite Campus account and school records are not affected.</li><li>You can also ask for deletion through the <a href="/support">support page</a>.</li></ul>',
     ],
   },
   {

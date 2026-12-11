@@ -17,7 +17,6 @@ Tassel is a student project. It is not affiliated with or endorsed by Infinite C
 1. The student signs in on their district's own Infinite Campus page, shown inside the app. The password never goes to Tassel's server.
 2. The app reads courses, assignments and schedule **directly from Infinite Campus on the device**. It needs no backend to show grades.
 3. The app sends the Infinite Campus session to the backend, which re-checks it against the district's server and mints a Firebase sign-in token. The Firebase user is the student's Tassel account.
-4. As a best-effort extra, the app asks the backend to copy grades into Postgres, which keeps grade history and GPA snapshots. If that fails, the app is unaffected.
 
 The full policy is in the app (Settings → Privacy Policy) and served by the backend at `/privacy`.
 
@@ -34,7 +33,6 @@ packages/
   ic-client/    Infinite Campus sign-in check, API client and response parsers
   domain/       grading, GPA and bell-schedule logic
   auth/         Firebase ID-token verification and custom-token minting
-  db/           Prisma schema, client and migrations (PostgreSQL)
   types/        shared TypeScript types
 ```
 
@@ -44,7 +42,7 @@ The iOS app can't import the TypeScript packages, so `VelaKit` carries a Swift p
 
 ### Backend
 
-Requires Node 22 and a PostgreSQL database.
+Requires Node 22.
 
 ```bash
 npm install
@@ -53,15 +51,8 @@ npm install
 Create `.env.local` in the repo root:
 
 ```bash
-DATABASE_URL=postgresql://...
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=your-firebase-project
 FIREBASE_SERVICE_ACCOUNT_KEY_BASE64=...   # base64 of the Firebase service-account JSON
-```
-
-`packages/db` needs its own copy of `DATABASE_URL` (a `.env` there) for the Prisma CLI.
-
-```bash
-npm run db:migrate
 ```
 
 ```bash
@@ -73,7 +64,6 @@ The API runs on `http://localhost:3000`.
 | Route | Purpose |
 |---|---|
 | `POST /api/ic/mint-token` | Verifies an Infinite Campus session and returns a Firebase custom token |
-| `POST /api/ic/courses` | Saves a grade snapshot to the database |
 | `DELETE /api/account` | Deletes the signed-in student's account and stored data |
 | `GET /privacy` | Public privacy policy page |
 | `GET /support` | Public support page (shows `SUPPORT_EMAIL` when set) |
@@ -127,4 +117,4 @@ swift test --package-path apps/ios/VelaKit
 
 ## Deployment
 
-The backend deploys to Render from `render.yaml`. Set `DATABASE_URL`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT_KEY_BASE64` in the Render dashboard. The free plan sleeps when idle, so the first request after a pause is slow.
+The backend deploys to Render from `render.yaml`. Set `NEXT_PUBLIC_FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT_KEY_BASE64` in the Render dashboard. The free plan sleeps when idle, so the first request after a pause is slow.
