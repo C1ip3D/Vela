@@ -135,8 +135,8 @@ struct IcLoginWebView: UIViewRepresentable {
             }
         }
 
-        private func fail(_ message: String) {
-            parent.state.error = message
+        /// IC's own page already shows "Incorrect Username and/or Password", so we just re-arm for the next attempt.
+        private func failedAttempt() {
             submitted = false
             stuckTask?.cancel()
         }
@@ -174,7 +174,7 @@ struct IcLoginWebView: UIViewRepresentable {
 
             // Bounced back to a failure-shaped URL after submitting means bad credentials.
             if IcLoginSignals.isFailedRedirectURL(url), url.lowercased() != loginURL.lowercased() {
-                fail("Invalid username or password. Please try again.")
+                failedAttempt()
                 return
             }
 
@@ -183,7 +183,7 @@ struct IcLoginWebView: UIViewRepresentable {
             guard let raw = try? await webView.evaluateJavaScript(Self.scanScript) as? String,
                   let scan = try? JSON(data: Data(raw.utf8)) else { return }
             if IcLoginSignals.containsFailureMarkers(scan["combined"].string ?? "") {
-                fail("Invalid username or password. Please try again.")
+                failedAttempt()
                 return
             }
             if !scan["hasLoginForm"].truthy {
@@ -230,17 +230,15 @@ struct IcLoginSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                Button(action: onCancel) {
-                    Image(systemName: "xmark")
-                        .font(.body.weight(.semibold))
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel("Close sign in")
+            // Swipe down on the sheet dismisses; the chevron signals it (and is tappable for VoiceOver / Switch Control).
+            Button(action: onCancel) {
+                Image(systemName: "chevron.compact.down")
+                    .font(.system(size: 34, weight: .semibold))
+                    .foregroundStyle(Palette.textDim)
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .padding(.leading, Layout.screen)
-            .padding(.trailing, 4)
+            .accessibilityLabel("Close sign in")
+            .accessibilityHint("Swipe down to dismiss")
             .overlay(alignment: .bottom) { RowDivider() }
 
             if let error = state.error {

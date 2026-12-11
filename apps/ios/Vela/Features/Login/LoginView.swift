@@ -80,7 +80,7 @@ struct LoginView: View {
             }
         }
         .task(id: SearchKey(query: query, stateCode: stateCode, locked: selected != nil)) { await search() }
-        .fullScreenCover(isPresented: $showWebView) {
+        .sheet(isPresented: $showWebView) {
             if let selected {
                 IcLoginSheet(
                     district: selected,
