@@ -175,7 +175,7 @@ final class AppModel {
         flexState = .idle
         phase = .signedIn
 
-        // Vela identity is best-effort: IC data loads on-device either way. The snapshot sync waits for this.
+        // Vela identity is best-effort: IC data loads on-device either way.
         velaSignInTask = Task { await signInToVela(stored) }
     }
 

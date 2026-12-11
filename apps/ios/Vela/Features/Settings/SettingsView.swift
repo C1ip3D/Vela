@@ -89,7 +89,7 @@ struct SettingsView: View {
                             .buttonStyle(.plain)
                             .disabled(isDeleting)
                             .card(padding: 0)
-                            Text("Permanently deletes your Tassel account and the grade history stored for it. Your Infinite Campus account isn't affected.")
+                            Text("Permanently deletes your Tassel account. Your Infinite Campus account isn't affected.")
                                 .font(.footnote).foregroundStyle(Palette.textDim)
                         }
                     }
