@@ -2,7 +2,7 @@ import { Hono } from "hono";
 
 export const privacy = new Hono();
 
-const UPDATED = "November 24, 2026";
+const UPDATED = "December 11, 2026";
 
 const sections: { title: string; body: string[] }[] = [
   {
