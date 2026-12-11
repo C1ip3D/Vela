@@ -49,8 +49,6 @@ Use a signed simulator build (the default Xcode build): with `CODE_SIGNING_ALLOW
 
 - `POST /api/ic/mint-token` — `{cookies, baseUrl, appName, districtName, stateCode}` → `{firebaseCustomToken, personId, displayName}`
 - `POST /api/ic/courses` — Bearer Firebase ID token; best-effort grade snapshot
-- `POST /api/ic/schedule` — Bearer Firebase ID token; saves the class schedule
-- `GET /api/schedule` — Bearer Firebase ID token; saved class schedule and the district bell preset
 - `GET /privacy` — public privacy policy page (the app also shows it in Settings)
 
 Keep these routes stable: released app versions depend on them.

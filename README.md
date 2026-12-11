@@ -74,8 +74,6 @@ The API runs on `http://localhost:3000`.
 |---|---|
 | `POST /api/ic/mint-token` | Verifies an Infinite Campus session and returns a Firebase custom token |
 | `POST /api/ic/courses` | Saves a grade snapshot to the database |
-| `POST /api/ic/schedule` | Saves the student's class schedule |
-| `GET /api/schedule` | Saved schedule plus the district's bell preset |
 | `DELETE /api/account` | Deletes the signed-in student's account and stored data |
 | `GET /privacy` | Public privacy policy page |
 | `GET /support` | Public support page (shows `SUPPORT_EMAIL` when set) |

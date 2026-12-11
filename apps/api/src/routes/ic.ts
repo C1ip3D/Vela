@@ -1,7 +1,6 @@
 import { Hono } from "hono";
 import { verifyAuthHeader, extractUid, mintCustomTokenForIcIdentity } from "@vela/auth";
-import { defaultsForHostname, getLocalParts } from "@vela/domain";
-import { fetchCourses, fetchPersonInfo, fetchSchedule, verifyIcDistrictHost, icBaseUrlHost, type IcSession } from "@vela/ic-client";
+import { fetchCourses, fetchPersonInfo, verifyIcDistrictHost, icBaseUrlHost, type IcSession } from "@vela/ic-client";
 import { prisma } from "@vela/db";
 import { syncICCoursesToDB, getCachedCourses, districtHostnameFromBaseUrl } from "../lib/syncIC";
 import { createLimiter } from "../lib/rateLimit";
@@ -193,87 +192,4 @@ ic.post("/courses", async (c) => {
   }
 
   return c.json({ courses, source: "ic" });
-});
-
-/**
- * POST /api/ic/schedule
- *
- * Pulls the student's class schedule from Infinite Campus and replaces their
- * stored IC-sourced entries. Needs a Vela auth token (the schedule is stored
- * per user) and an existing User row (created by the courses sync). Only
- * districts with a known day-type mapping (see defaultsForHostname) are supported.
- *
- * Body: { authToken, baseUrl, appName?, districtName?, stateCode? }
- */
-ic.post("/schedule", async (c) => {
-  const uid = await extractUid(c.req.header("authorization") ?? null);
-  if (!uid) return c.json({ error: "Unauthorized" }, 401);
-  const retrySchedule = icUidLimit(`schedule:${uid}`);
-  if (retrySchedule !== null) {
-    c.header("Retry-After", String(retrySchedule));
-    return c.json({ error: "Too many requests" }, 429);
-  }
-
-  let body: { authToken?: string; baseUrl?: string; appName?: string; districtName?: string; stateCode?: string };
-  try {
-    body = await c.req.json();
-  } catch {
-    return c.json({ error: "Invalid JSON body" }, 400);
-  }
-  const { authToken, baseUrl, appName, districtName, stateCode } = body;
-  if (!authToken || !baseUrl) {
-    return c.json({ error: "authToken and baseUrl are required" }, 400);
-  }
-
-  const host = icBaseUrlHost(baseUrl);
-  if (!host) return c.json({ error: "Invalid baseUrl" }, 400);
-  if (!(await verifyIcDistrictHost(host, districtName, stateCode))) {
-    return c.json({ error: "baseUrl is not a recognized Infinite Campus district." }, 400);
-  }
-  const defaults = defaultsForHostname(host);
-  if (!defaults) {
-    return c.json({ error: "Schedules aren't supported for this district yet. Add your classes manually." }, 422);
-  }
-
-  const user = await prisma.user.findUnique({ where: { firebaseUid: uid }, select: { id: true } });
-  if (!user) return c.json({ error: "User not found. Load your courses first." }, 404);
-
-  const session: IcSession = { cookies: authToken, baseUrl, appName: appName ?? "" };
-  let entries;
-  try {
-    entries = await fetchSchedule(session, {
-      today: getLocalParts(new Date(), defaults.timezone).dateKey,
-      dayTypeDays: defaults.dayTypeDays,
-    });
-  } catch {
-    return c.json({ error: "Session expired or unable to fetch schedule. Please log in again." }, 401);
-  }
-
-  // Don't wipe a stored schedule just because IC returned nothing this time.
-  if (entries.length > 0) {
-    const cap = (v: string | undefined, n: number) => (v ? v.slice(0, n) : null);
-    const data = entries.slice(0, 50).map((e) => ({
-      userId: user.id,
-      period: e.period.slice(0, 50),
-      courseName: e.courseName.slice(0, 200),
-      teacher: cap(e.teacher, 200),
-      room: cap(e.room, 100),
-      days: (e.days ?? []).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6),
-      term: cap(e.term, 100),
-      source: "INFINITE_CAMPUS" as const,
-    }));
-    try {
-      await prisma.$transaction(
-        [
-          prisma.scheduleEntry.deleteMany({ where: { userId: user.id, source: "INFINITE_CAMPUS" } }),
-          prisma.scheduleEntry.createMany({ data }),
-        ],
-        { isolationLevel: "Serializable" }
-      );
-    } catch {
-      return c.json({ error: "Another sync is in progress. Try again." }, 409);
-    }
-  }
-
-  return c.json({ count: entries.length });
 });

@@ -153,6 +153,23 @@ final class RosterParserTests: XCTestCase {
         XCTAssertEqual(next.first?.term, "Semester 2")
     }
 
+    func testOverlappingTermsAndUnenrolledSections() {
+        func sec(_ id: Int, _ name: String, roster: String, term: String, _ start: String, _ end: String) -> String {
+            """
+            {"sectionID":\(id),"courseName":"\(name)",\(roster)"endYear":2027,"sectionPlacements":[
+              {"termName":"\(term)","periodName":"3","periodScheduleName":"Mon",
+               "term":{"startDate":"\(start)","endDate":"\(end)"}}]}
+            """
+        }
+        let r = json("[" + [
+            sec(1, "Sem Class", roster: "\"rosterID\":5,", term: "Semester 1", "2026-08-12", "2026-12-18"),
+            sec(2, "Q2 Class", roster: "\"rosterID\":6,", term: "Q2", "2026-10-20", "2026-12-18"),
+            sec(3, "Not Enrolled", roster: "\"rosterID\":0,", term: "Q2", "2026-10-20", "2026-12-18"),
+        ].joined(separator: ",") + "]")
+        let entries = Parsers.parseRosterSchedule(r, today: "2026-11-05", dayTypeDays: dayTypeDays)
+        XCTAssertEqual(entries.map(\.courseName), ["Q2 Class"])
+    }
+
     func testJunkInput() {
         XCTAssertEqual(Parsers.parseRosterSchedule(.null, today: "2026-11-05", dayTypeDays: dayTypeDays), [])
         XCTAssertEqual(Parsers.parseRosterSchedule(json("[{}]"), today: "2026-11-05", dayTypeDays: dayTypeDays), [])

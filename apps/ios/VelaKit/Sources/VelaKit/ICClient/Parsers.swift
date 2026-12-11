@@ -367,9 +367,12 @@ public enum Parsers {
         let years = rosters.compactMap { $0["endYear"].number }
         guard let currentYear = years.max() else { return [] }
 
-        var order = [String]()
-        var byKey = [String: ScheduleEntry]()
+        // One candidate per section + period + day type; the narrowest term wins each period + weekday below.
+        struct Candidate { var key: String; var span: Int; var entry: ScheduleEntry }
+        var cands = [Candidate]()
         for roster in rosters where roster["endYear"].number == currentYear {
+            // IC's portal treats a non-zero rosterID as "enrolled"; skip sections explicitly marked otherwise.
+            if !roster["rosterID"].isNull && !roster["rosterID"].truthy { continue }
             for pl in roster["sectionPlacements"].array ?? [] {
                 let start = (pl["term"]["startDate"] ?? pl["startDate"]).stringified ?? ""
                 let end = (pl["term"]["endDate"] ?? pl["endDate"]).stringified ?? ""
@@ -380,22 +383,44 @@ public enum Parsers {
                 guard let days = dayTypeDays[dayType], !period.isEmpty else { continue }
 
                 let sectionId = (roster["sectionID"] ?? pl["sectionID"]).stringified ?? "undefined"
-                let key = "\(sectionId)|\(period)"
-                if var existing = byKey[key] {
-                    existing.days = Array(Set((existing.days ?? []) + days)).sorted()
-                    byKey[key] = existing
-                    continue
-                }
-                order.append(key)
-                byKey[key] = ScheduleEntry(
-                    period: period,
-                    courseName: (roster["courseName"] ?? pl["courseName"]).stringified?.trimmingCharacters(in: .whitespaces) ?? "",
-                    teacher: (pl["teacherDisplay"] ?? roster["teacherDisplay"]).string,
-                    room: (pl["roomName"] ?? roster["roomName"]).string,
-                    days: days,
-                    term: pl["termName"].string,
-                    source: .ic
-                )
+                cands.append(Candidate(
+                    key: "\(sectionId)|\(period)",
+                    span: (Int(start.filter(\.isNumber)) ?? 0) - (Int(end.filter(\.isNumber)) ?? 0),
+                    entry: ScheduleEntry(
+                        period: period,
+                        courseName: (roster["courseName"] ?? pl["courseName"]).stringified?.trimmingCharacters(in: .whitespaces) ?? "",
+                        teacher: (pl["teacherDisplay"] ?? roster["teacherDisplay"]).string,
+                        room: (pl["roomName"] ?? roster["roomName"]).string,
+                        days: days,
+                        term: pl["termName"].string,
+                        source: .ic
+                    )))
+            }
+        }
+
+        // Overlapping terms (e.g. Q2 inside Semester 1) must not both claim a period on the same weekday.
+        // span is start - end (negative, more negative = longer), so the largest span is the narrowest term.
+        var winner = [String: Int]()   // "period|weekday" -> index into cands
+        for (i, c) in cands.enumerated() {
+            for d in c.entry.days ?? [] {
+                let k = "\(c.entry.period)|\(d)"
+                if let w = winner[k], cands[w].span >= c.span { continue }
+                winner[k] = i
+            }
+        }
+        var order = [String]()
+        var byKey = [String: ScheduleEntry]()
+        for (i, c) in cands.enumerated() {
+            let kept = (c.entry.days ?? []).filter { winner["\(c.entry.period)|\($0)"] == i }
+            if kept.isEmpty { continue }
+            if var existing = byKey[c.key] {
+                existing.days = Array(Set((existing.days ?? []) + kept)).sorted()
+                byKey[c.key] = existing
+            } else {
+                order.append(c.key)
+                var e = c.entry
+                e.days = kept
+                byKey[c.key] = e
             }
         }
         return order.compactMap { byKey[$0] }.enumerated().sorted { l, r in
