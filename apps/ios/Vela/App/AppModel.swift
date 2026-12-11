@@ -396,20 +396,8 @@ final class AppModel {
             }
             Persistence.save(courses, for: Key.courses)
             coursesState = .loaded
-            syncSnapshot()
         } catch {
             coursesState = .failed(error.localizedDescription)
-        }
-    }
-
-    private func syncSnapshot() {
-        guard let s = session, FirebaseSession.shared.isAvailable else { return }
-        let backend = self.backend
-        let signIn = velaSignInTask
-        Task.detached {
-            await signIn?.value
-            guard let token = await FirebaseSession.shared.idToken() else { return }
-            await backend.syncCourses(session: s.ic, districtName: s.districtName, stateCode: s.stateCode, idToken: token)
         }
     }
 
