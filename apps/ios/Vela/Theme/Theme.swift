@@ -12,8 +12,8 @@ extension Color {
     }
 }
 
-/// Deep navy-charcoal surfaces with two flat accents (no gradients anywhere): tan (identity: titles, selection, primary actions) and blue
-/// (time and information: the countdown, periods, hints). Green / yellow / red stay reserved for grades, seats and status.
+/// Deep navy-charcoal surfaces with two flat accents (no gradients anywhere): tan (the one chrome accent: titles, selection, primary actions) and blue
+/// (reserved for the hero moments: GPA, course grade, the countdown ring). Green / yellow / red stay reserved for grades, seats and status.
 enum Palette {
     // Surfaces, darkest first. Slightly blue so the tan reads warm against them.
     static let bg = Color(hex: 0x0A0D12)
@@ -136,10 +136,9 @@ struct RowDivider: View {
 struct SectionLabel: View {
     let title: String
     var body: some View {
-        Text(title.uppercased())
-            .font(.caption.weight(.semibold))
-            .tracking(0.8)
-            .foregroundStyle(Palette.tan)
+        Text(title)
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(Palette.textDim)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }
@@ -155,22 +154,22 @@ struct Pill: View {
             .font(.caption2.weight(.semibold))
             .foregroundStyle(color)
             .lineLimit(1)
-            .padding(.horizontal, 7).padding(.vertical, 3)
+            .padding(.horizontal, 8).padding(.vertical, 2)
             .background(Capsule().fill(color.opacity(0.14)))
     }
 }
 
-/// Square blue badge for a period number ("2") or short period name ("Access").
+/// Neutral mono badge for a period number ("2") or short period name ("Access").
 struct PeriodBadge: View {
     let period: String?
 
     var body: some View {
         Text(period.map { $0.count > 3 ? String($0.prefix(1)) : $0 } ?? "–")
-            .font(.subheadline.weight(.bold)).monospacedDigit()
-            .foregroundStyle(Palette.blue)
+            .font(.subheadline.weight(.medium).monospaced())
+            .foregroundStyle(Palette.textDim)
             .lineLimit(1).minimumScaleFactor(0.6)
             .frame(width: 36, height: 36)
-            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Palette.blue.opacity(0.14)))
+            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Palette.field))
             .accessibilityHidden(true)
     }
 }
@@ -179,7 +178,7 @@ struct PeriodBadge: View {
 struct MoreGlyph: View {
     var body: some View {
         Image(systemName: "ellipsis")
-            .font(.caption2.weight(.bold))
+            .font(.caption2.weight(.semibold))
             .rotationEffect(.degrees(90))
             .foregroundStyle(Palette.textFaint)
             .frame(width: 20, height: 36)
@@ -211,7 +210,7 @@ struct StatCard: View {
     var body: some View {
         VStack(spacing: 4) {
             Text(value)
-                .font(.title3.weight(.semibold))
+                .font(.title3.weight(.medium))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

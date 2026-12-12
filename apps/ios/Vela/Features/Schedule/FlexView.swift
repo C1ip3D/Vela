@@ -94,7 +94,7 @@ private struct DayStrip: View {
                     Button { onSelect(s.id) } label: {
                         VStack(spacing: 2) {
                             Text(date?.formatted(.dateTime.weekday(.abbreviated)) ?? "Day")
-                                .font(.caption.weight(.medium)).foregroundStyle(on ? Palette.actionInk.opacity(0.7) : Palette.blue)
+                                .font(.caption.weight(.medium)).foregroundStyle(on ? Palette.actionInk.opacity(0.7) : Palette.tan)
                             Text(date?.formatted(.dateTime.day()) ?? "–")
                                 .font(.headline).monospacedDigit().foregroundStyle(on ? Palette.actionInk : Palette.text)
                         }
@@ -252,7 +252,7 @@ private struct InfoToggle: View {
     var body: some View {
         Button { open.toggle() } label: {
             Image(systemName: open ? "chevron.up" : "chevron.down").font(.footnote.weight(.semibold))
-                .foregroundStyle(open ? Palette.blue : Palette.textFaint).frame(width: 32, height: 36)
+                .foregroundStyle(open ? Palette.tan : Palette.textFaint).frame(width: 32, height: 36)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

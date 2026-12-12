@@ -37,7 +37,7 @@ struct DayView: View {
                 VStack(spacing: 0) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(now.formatted(.dateTime.weekday(.wide)))
-                            .font(.largeTitle.weight(.bold)).foregroundStyle(Palette.text)
+                            .font(.largeTitle.weight(.semibold)).foregroundStyle(Palette.text)
                         Text(now.formatted(.dateTime.month(.wide).day().year()))
                             .font(.subheadline.weight(.medium)).foregroundStyle(Palette.tan)
                     }
@@ -87,15 +87,15 @@ struct DayView: View {
         VStack(spacing: 18) {
             if let (title, caption, left, total, range) = model {
                 Text(title)
-                    .font(.title2.weight(.bold)).foregroundStyle(Palette.text)
+                    .font(.title2.weight(.semibold)).foregroundStyle(Palette.text)
                     .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                 ring(progress: Double(left) / Double(total)) {
                     VStack(spacing: 2) {
                         Text(String(format: "%02d:%02d", left / 60, left % 60))
-                            .font(.system(size: 52, weight: .bold, design: .rounded)).monospacedDigit()
+                            .font(.system(size: 52, weight: .semibold, design: .default)).monospacedDigit()
                             .lineLimit(1).minimumScaleFactor(0.6)
                             .foregroundStyle(Palette.text)
-                        Text(caption.uppercased()).font(.caption.weight(.semibold)).tracking(0.8).foregroundStyle(Palette.blue)
+                        Text(caption).font(.footnote).foregroundStyle(Palette.textDim)
                     }
                     .padding(.horizontal, 28)
                 }
@@ -105,7 +105,7 @@ struct DayView: View {
                     .background(Capsule().fill(Palette.tan.opacity(0.12)))
             } else {
                 Text(isSchoolDay ? (status?.state == .after ? "School's out" : "No classes right now") : "No school today")
-                    .font(.title2.weight(.bold)).foregroundStyle(Palette.text)
+                    .font(.title2.weight(.semibold)).foregroundStyle(Palette.text)
                 ring(progress: 0) {
                     Image(systemName: isSchoolDay ? "checkmark" : "moon.zzz")
                         .font(.system(size: 44, weight: .semibold)).foregroundStyle(Palette.blue)
@@ -194,7 +194,7 @@ private struct UpcomingRow: View {
                 }
             }
             Spacer(minLength: 8)
-            Text(time).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.blue).fixedSize()
+            Text(time).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.textDim).fixedSize()
         }
         .padding(.horizontal, Layout.card)
         .frame(minHeight: 64)

@@ -47,7 +47,7 @@ struct DashboardView: View {
     private func gpaColumn(_ title: String, value: Double, color: Color) -> some View {
         VStack(spacing: 6) {
             Text(String(format: "%.2f", value))
-                .font(.system(size: 40, weight: .bold)).monospacedDigit()
+                .font(.system(size: 40, weight: .semibold)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(color)
             Text(title).font(.caption).foregroundStyle(Palette.textDim).lineLimit(1).minimumScaleFactor(0.8)
@@ -78,7 +78,7 @@ struct DashboardView: View {
                 ErrorBanner(message: "Showing saved grades. \(message)")
             }
             // The landing page uses one card per course (badge, grade, bar); the course page uses grouped lists.
-            VStack(spacing: 10) {
+            VStack(spacing: Layout.gap) {
                 ForEach(model.courses) { course in
                     NavigationLink(value: course) { CourseRow(course: course) }
                         .buttonStyle(.plain)
@@ -108,7 +108,7 @@ struct CourseRow: View {
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 3) {
                     Text(course.currentGrade.map { String(format: "%.2f%%", $0) } ?? "—")
-                        .font(.body.weight(.bold)).monospacedDigit()
+                        .font(.body.weight(.semibold)).monospacedDigit()
                         .foregroundStyle(course.currentGrade.map(Palette.grade(percent:)) ?? Palette.textFaint)
                     Text(course.displayLetter ?? "No grade").font(.footnote).foregroundStyle(Palette.textDim)
                 }
@@ -117,7 +117,7 @@ struct CourseRow: View {
             // Always drawn (empty when ungraded) so every course card is the same height.
             GradeBar(percent: course.currentGrade ?? 0)
         }
-        .card(padding: 14)
+        .card()
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(

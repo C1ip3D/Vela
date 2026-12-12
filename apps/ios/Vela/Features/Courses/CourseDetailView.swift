@@ -116,7 +116,7 @@ struct CourseDetailView: View {
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(shownGrade.map { String(format: "%.2f%%", $0) } ?? "—")
-                        .font(.title.weight(.bold)).monospacedDigit()
+                        .font(.title.weight(.semibold)).monospacedDigit()
                         .foregroundStyle(shownGrade.map(Palette.grade(percent:)) ?? Palette.textFaint)
                     if let d = gradeDelta {
                         Text(Self.delta(d)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Self.deltaColor(d))
@@ -129,7 +129,7 @@ struct CourseDetailView: View {
             if let g = shownGrade { GradeBar(percent: g) }
             if hasChanges {
                 HStack {
-                    Pill(text: "What-if", color: Palette.blue)
+                    Pill(text: "What-if", color: Palette.tan)
                     Text("Not saved anywhere").font(.footnote).foregroundStyle(Palette.textFaint)
                     Spacer()
                     Button("Reset") { mods = [:]; added = [:] }.font(.footnote.weight(.semibold))
@@ -233,15 +233,15 @@ private struct GroupSection: View {
                 Button(action: toggle) {
                     HStack(spacing: 8) {
                         Image(systemName: "chevron.right")
-                            .font(.caption.weight(.bold)).foregroundStyle(Palette.tan)
+                            .font(.caption.weight(.semibold)).foregroundStyle(Palette.tan)
                             .rotationEffect(.degrees(isExpanded ? 90 : 0))
                         Text(group.name).font(.body.weight(.semibold)).foregroundStyle(Palette.text).lineLimit(1)
                         if group.weight > 0 {
-                            Pill(text: "\(group.weight.formatted(.number.precision(.fractionLength(0...1))))%", color: Palette.blue)
+                            Pill(text: "\(group.weight.formatted(.number.precision(.fractionLength(0...1))))%", color: Palette.textDim)
                         }
                         Spacer(minLength: 8)
                         if let d = delta {
-                            Text(CourseDetailView.delta(d)).font(.caption.weight(.bold)).foregroundStyle(CourseDetailView.deltaColor(d))
+                            Text(CourseDetailView.delta(d)).font(.caption.weight(.semibold)).foregroundStyle(CourseDetailView.deltaColor(d))
                         }
                         if let s = score {
                             Text(String(format: "%.1f%%", s)).font(.subheadline.weight(.semibold)).monospacedDigit()
@@ -332,7 +332,7 @@ private struct AssignmentRow: View {
             }
             Spacer(minLength: 8)
             if let d = delta {
-                Text(CourseDetailView.delta(d)).font(.caption.weight(.bold)).foregroundStyle(CourseDetailView.deltaColor(d))
+                Text(CourseDetailView.delta(d)).font(.caption.weight(.semibold)).foregroundStyle(CourseDetailView.deltaColor(d))
             }
             VStack(alignment: .trailing, spacing: 2) {
                 Text(effectiveScore.map { "\($0.formatted(scoreFormat)) / \(assignment.pointsPossible.formatted(scoreFormat))" }
@@ -368,7 +368,7 @@ private struct CustomRow: View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.name).font(.subheadline).foregroundStyle(Palette.text).lineLimit(2)
-                Pill(text: "Hypothetical", color: Palette.blue)
+                Pill(text: "Hypothetical", color: Palette.tan)
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 2) {
@@ -551,7 +551,7 @@ private struct FinalCalcSheet: View {
                 }
                 Section("You need") {
                     Text(required.map { String(format: "%.2f%%", $0) } ?? "—")
-                        .font(.system(size: 34, weight: .bold)).monospacedDigit()
+                        .font(.system(size: 34, weight: .semibold)).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .foregroundStyle(required.map { $0 > 100 ? Palette.bad : Palette.good } ?? Palette.textFaint)
                     if let r = required, r > 100 {
