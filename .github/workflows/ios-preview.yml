@@ -3,7 +3,12 @@ name: iOS preview build
 # Builds a demo-mode simulator app (fixture data, no sign-in) that can be uploaded to appetize.io and used in a browser.
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "apps/ios/**"
+      - ".github/workflows/ios-preview.yml"
   push:
+    branches: [main]
     paths:
       - "apps/ios/**"
       - ".github/workflows/ios-preview.yml"
