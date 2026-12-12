@@ -35,11 +35,16 @@ struct CourseDetailView: View {
     private var hasChanges: Bool { !mods.isEmpty || added.values.contains { !$0.isEmpty } }
     private var baseGrade: Double? { calcCourseGrade(groups, mods: [:]) }
     private var projected: Double? { calcCourseGrade(groups, mods: mods, added: added) }
-    /// What the header shows: the projection while exploring, otherwise IC's own number.
-    private var shownGrade: Double? { hasChanges ? (projected ?? course.currentGrade) : course.currentGrade }
     private var gradeDelta: Double? {
         guard hasChanges, let p = projected, let b = baseGrade, p != b else { return nil }
         return p - b
+    }
+    /// What the header shows: IC's own number, shifted by the what-if delta. The local recompute can differ
+    /// from IC's number, so showing it raw would make the header move against the delta.
+    private var shownGrade: Double? {
+        guard hasChanges else { return course.currentGrade }
+        if let ic = course.currentGrade, baseGrade != nil, projected != nil { return ic + (gradeDelta ?? 0) }
+        return projected ?? course.currentGrade
     }
 
     var body: some View {
@@ -196,7 +201,7 @@ struct CourseDetailView: View {
                 if let i = added[groupId]?.firstIndex(where: { $0.id == c.id }) { added[groupId]?[i] = updated }
             }
         case .finalCalc:
-            FinalCalcSheet(currentGrade: projected ?? baseGrade ?? course.currentGrade)
+            FinalCalcSheet(currentGrade: shownGrade ?? projected)
         }
     }
 
