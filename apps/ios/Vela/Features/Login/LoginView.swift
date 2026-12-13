@@ -25,7 +25,7 @@ struct LoginView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                         .accessibilityHidden(true)
                     Text("Tassel")
-                        .font(.largeTitle.weight(.bold))
+                        .font(.largeTitle.weight(.semibold))
                         .foregroundStyle(Palette.text).padding(.top, 12)
                         // Hidden entry to the sample-data demo for App Review (documented in the review notes).
                         .onLongPressGesture(minimumDuration: 2) { model.startDemo() }
