@@ -5,6 +5,7 @@ services:
     plan: free
     buildCommand: npm ci --include=dev
     startCommand: npm start
+    autoDeployTrigger: checksPass # deploy only after GitHub CI passes
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
